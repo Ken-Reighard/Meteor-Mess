@@ -84,22 +84,22 @@ decb copy -0 -t -r ERASEHS.BAS mm.dsk,ERASEHS.BAS
 decb copy -2 -b -r MM.BIN mm.dsk,MM.BIN
 ```
 
-### Using the Included Windows Build Script
-The repository includes a batch script that assembles the source, writes the game files to `mm.dsk`, and launches the selected emulator:
+### Using the Included Windows Build Script (`assem.bat`)
+The repository includes `assem.bat`, which assembles the source, writes the game files to `mm.dsk`, and launches the selected emulator:
 
-1. Edit the tool and directory paths at the top of the build script (`LWTOOLS_PATH`, `TOOLSHED_PATH`, `MAME_PATH` / `VCC_PATH` / `XROAR_PATH`, `DISKETTE_PATH`, and `CODE_PATH`).
+1. Edit the tool and directory paths at the top of `assem.bat` (`LWTOOLS_PATH`, `TOOLSHED_PATH`, `MAME_PATH` / `VCC_PATH` / `XROAR_PATH`, `DISKETTE_PATH`, and `CODE_PATH`).
 2. Run from Command Prompt:
    ```bat
    :: Assemble only
-   build.bat meteor
+   assem.bat meteor
 
    :: Assemble, copy to mm.dsk, and launch in MAME (coco, coco2, coco2b, or coco3)
-   build.bat meteor coco2b
-   build.bat meteor coco3 -rgb
+   assem.bat meteor coco2b
+   assem.bat meteor coco3 -rgb
 
    :: Assemble and launch in VCC or XRoar
-   build.bat meteor vcc
-   build.bat meteor xroar
+   assem.bat meteor vcc
+   assem.bat meteor xroar
    ```
 
 ### Running on Real Hardware or Emulator
@@ -122,6 +122,7 @@ RUN "MM"
 
 | File | Description |
 | :--- | :--- |
+| `assem.bat` | Windows build script to assemble `METEOR.asm`, update `mm.dsk`, and launch an emulator |
 | `MM.BAS` | Disk Extended Color BASIC loader that displays the loading screen and executes `MM.BIN` (`LOADM"MM":EXEC`) |
 | `ERASEHS.BAS` | Disk Extended Color BASIC utility to clear/reset saved high scores on `mm.dsk` |
 | `meteor.asm` *(main)* | Master `INCLUDE` file tying all assembly modules together |
