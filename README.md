@@ -64,25 +64,28 @@ Defend your base from falling meteors, homing pulsars, spinners, and bomb-droppi
 
 ### Prerequisites
 1. **[LWTOOLS (`lwasm`)](http://l-w.ca):** Motorola 6809 cross-assembler (`--6809 --6800compat --format=decb`).
-2. **[ToolShed (`decb`)](https://sourceforge.net):** Disk image utility to copy the compiled `.BIN` onto a Disk Extended Color BASIC (DECB) `.dsk` image (`mm.dsk`).
+2. **[ToolShed (`decb`)](https://sourceforge.net):** Disk image utility to create `mm.dsk` and copy the compiled binary and BASIC files onto it.
 3. **CoCo Emulator (Optional for testing):** [MAME](https://mamedev.org), [VCC](https://github.com), or [XRoar](https://6809.org.uk).
 
 ### Manual Command-Line Assembly
 From the source directory, assemble the main source file into a Disk Extended Color BASIC binary:
 
 ```bat
-lwasm METEOR.asm --6809 --list --symbols --6800compat --output=METEOR.BIN --format=decb --includedir=.
+lwasm METEOR.asm --6809 --list --symbols --6800compat --output=MM.BIN --format=decb --includedir=.
 ```
 
-To copy the binary onto a blank DECB disk image (`mm.dsk`):
+### Building the Disk Image (`mm.dsk`)
+Use ToolShed (`decb`) to create a standard 35-track single-sided DECB disk image (`mm.dsk`), copy and tokenize the BASIC programs (`MM.BAS` and `ERASEHS.BAS`), and copy the compiled machine-language binary (`MM.BIN`):
 
 ```bat
-decb dskini mm.dsk
-decb copy -2 -b METEOR.BIN -r mm.dsk,METEOR.BIN
+decb dskini -3 mm.dsk
+decb copy -0 -t -r MM.BAS mm.dsk,MM.BAS
+decb copy -0 -t -r ERASEHS.BAS mm.dsk,ERASEHS.BAS
+decb copy -2 -b -r MM.BIN mm.dsk,MM.BIN
 ```
 
 ### Using the Included Windows Build Script
-The repository includes a batch script that assembles the source, writes `METEOR.BIN` to `mm.dsk`, and launches the selected emulator:
+The repository includes a batch script that assembles the source, writes the game files to `mm.dsk`, and launches the selected emulator:
 
 1. Edit the tool and directory paths at the top of the build script (`LWTOOLS_PATH`, `TOOLSHED_PATH`, `MAME_PATH` / `VCC_PATH` / `XROAR_PATH`, `DISKETTE_PATH`, and `CODE_PATH`).
 2. Run from Command Prompt:
@@ -100,15 +103,17 @@ The repository includes a batch script that assembles the source, writes `METEOR
    ```
 
 ### Running on Real Hardware or Emulator
-With `mm.dsk` mounted in Drive 0 (`DRIVE 0`), load and run the game from Disk Extended Color BASIC:
+With `mm.dsk` mounted in Drive 0 (`DRIVE 0`), run the loader from Disk Extended Color BASIC (or load the binary directly):
 
 ```basic
-LOADM "METEOR":EXEC
+RUN "MM"
 ```
+*(Or load and execute the machine-language binary directly with `LOADM "MM":EXEC`.)*
 
 ### Disk & High Score Persistence (`disk.asm`)
 * **Automatic Disk Initialization:** On startup, `ReadScores` checks **Drive 0, Track 34, Sector 10** for the `"MM"` (`$4D4D`) header signature.
 * **DECB Directory & GAT Registration:** If no high-score sector exists yet on the disk, the game automatically marks Granule `$43` as used in the Disk BASIC **Granule Allocation Table (Track 17, Sector 2)** and writes a `HISCORES.DAT` file entry into the **Directory (Track 17, Sector 3)** so Disk Extended Color BASIC will not overwrite the high scores.
+* **Resetting High Scores:** Run `RUN "ERASEHS"` from Disk Extended Color BASIC to clear the saved high scores on `mm.dsk`.
 * **Drive 0 Requirement:** Because `ReadScores` and `WriteScores` call the DECB disk I/O vector (`[$C004]`) directly on **Drive 0**, make sure a formatted `.dsk` image (such as `mm.dsk`) is mounted in Drive 0 with write-protection disabled before running.
 
 ---
@@ -117,7 +122,9 @@ LOADM "METEOR":EXEC
 
 | File | Description |
 | :--- | :--- |
-| `meteor.asm` *(main)* | Master `INCLUDE` file tying all modules together |
+| `MM.BAS` | Disk Extended Color BASIC loader that displays the loading screen and executes `MM.BIN` (`LOADM"MM":EXEC`) |
+| `ERASEHS.BAS` | Disk Extended Color BASIC utility to clear/reset saved high scores on `mm.dsk` |
+| `meteor.asm` *(main)* | Master `INCLUDE` file tying all assembly modules together |
 | `objects.asm` | Constants, game state bitmasks, and `STRUCT` definitions (`BigRock`, `SmallRock`, `Shot`, `Bomb`, `Spinner`) |
 | `directpage.asm` | Direct Page (`$2600`) zero-overhead variables, timers, and object pointers |
 | `start.asm` | Entry point, main state machine (`Normal`, `Exploding`, `Wait`, `GameOver`, `TitleScreen`, `ControlScreen`, `HighScoreScreen`, `HighScoreEntry`, `Monitor`) |
