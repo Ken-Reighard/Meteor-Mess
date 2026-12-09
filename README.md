@@ -71,7 +71,7 @@ Defend your base from falling meteors, homing pulsars, spinners, and bomb-droppi
 From the source directory, assemble the main source file into a Disk Extended Color BASIC binary:
 
 ```bat
-lwasm METEOR.asm --6809 --list --symbols --6800compat --output=MM.BIN --format=decb --includedir=.
+lwasm MM.asm --6809 --list --symbols --6800compat --output=MM.BIN --format=decb --includedir=.
 ```
 
 ### Building the Disk Image (`mm.dsk`)
@@ -91,15 +91,15 @@ The repository includes `assem.bat`, which assembles the source, writes the game
 2. Run from Command Prompt:
    ```bat
    :: Assemble only
-   assem.bat meteor
+   assem.bat mm
 
    :: Assemble, copy to mm.dsk, and launch in MAME (coco, coco2, coco2b, or coco3)
-   assem.bat meteor coco2b
-   assem.bat meteor coco3 -rgb
+   assem.bat mm coco2b
+   assem.bat mm coco3 -rgb
 
    :: Assemble and launch in VCC or XRoar
-   assem.bat meteor vcc
-   assem.bat meteor xroar
+   assem.bat mm vcc
+   assem.bat mm xroar
    ```
 
 ### Running on Real Hardware or Emulator
@@ -122,10 +122,10 @@ RUN "MM"
 
 | File | Description |
 | :--- | :--- |
-| `assem.bat` | Windows build script to assemble `METEOR.asm`, update `mm.dsk`, and launch an emulator |
+| `assem.bat` | Windows build script to assemble `MM.asm`, update `mm.dsk`, and launch an emulator |
 | `MM.BAS` | Disk Extended Color BASIC loader that displays the loading screen and executes `MM.BIN` (`LOADM"MM":EXEC`) |
 | `ERASEHS.BAS` | Disk Extended Color BASIC utility to clear/reset saved high scores on `mm.dsk` |
-| `meteor.asm` *(main)* | Master `INCLUDE` file tying all assembly modules together |
+| `mm.asm` *(main)* | Master `INCLUDE` file tying all assembly modules together |
 | `objects.asm` | Constants, game state bitmasks, and `STRUCT` definitions (`BigRock`, `SmallRock`, `Shot`, `Bomb`, `Spinner`) |
 | `directpage.asm` | Direct Page (`$2600`) zero-overhead variables, timers, and object pointers |
 | `start.asm` | Entry point, main state machine (`Normal`, `Exploding`, `Wait`, `GameOver`, `TitleScreen`, `ControlScreen`, `HighScoreScreen`, `HighScoreEntry`, `Monitor`) |
